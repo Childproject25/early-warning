@@ -1,11 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
-import { Newspaper, Award, AlertOctagon, Info, CheckCircle2, Plus } from "lucide-react";
-import { useApi, useMe, timeAgo } from "@/lib/client";
+import { Newspaper, Award, AlertOctagon, Info, CheckCircle2 } from "lucide-react";
+import { useApi, timeAgo } from "@/lib/client";
 import { useI18n } from "@/lib/i18n";
-import { Badge, Button, Card, PageHeader, Loading, Empty, cn } from "@/components/ui";
+import { Badge, Card, PageHeader, Loading, Empty, cn } from "@/components/ui";
 
 interface News {
   id: number;
@@ -19,7 +18,6 @@ interface News {
 
 export default function NewsPage() {
   const { t, lang } = useI18n();
-  const { data: me } = useMe();
   const { data, isLoading } = useApi<{ news: News[] }>("/api/news", 60_000);
   const [open, setOpen] = useState<number | null>(null);
   const style = {
@@ -30,14 +28,6 @@ export default function NewsPage() {
   return (
     <div>
       <PageHeader icon={Newspaper} title={t("الأخبار")} subtitle={t("آخر الأخبار والتحديثات من النظام الأمني")}>
-        {me?.user?.staff && (
-          <Link href="/dashboard?tab=news">
-            <Button size="sm">
-              <Plus className="h-4 w-4" />
-              {t("خبر جديد")}
-            </Button>
-          </Link>
-        )}
       </PageHeader>
       <div className="mx-auto mt-6 max-w-lg space-y-4 px-4">
         {isLoading && !data ? (

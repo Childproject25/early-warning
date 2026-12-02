@@ -395,5 +395,22 @@ export const EN: Record<string, string> = {
   "يوجد ترويج مخدرات في هذه المنطقة": "Drug dealing in this area",
   "يوجد ظاهرة إجرامية جديدة": "A new crime phenomenon",
   "يُمنع تصوير الأشخاص أو نشر صورهم خارج إطار البلاغ، أو استخدام التطبيق للتشهير.": "Photographing people or publishing their pictures outside the report, or using the app for defamation, is prohibited.",
-  "يُنبَّه المستخدمون داخل هذا النطاق بعد تحقق الجهة المختصة": "Users inside this radius are alerted after verification by the authority"
+  "يُنبَّه المستخدمون داخل هذا النطاق بعد تحقق الجهة المختصة": "Users inside this radius are alerted after verification by the authority",
+  "أقسام البوابة": "Portal sections",
+  "إشعاراتي": "My notifications",
+  "إضافة حساب للجهة الأمنية": "Add an authority account",
+  "إنشاء حساب مدير النظام": "Create the administrator account",
+  "المواطنون": "Citizens",
+  "بوابة الجهة الأمنية": "Security Authority Portal",
+  "تفعيل الإشعارات الفورية": "Enable push notifications",
+  "تم إنشاء الحساب": "Account created",
+  "تم تفعيل الإشعارات الفورية لهذا الجهاز": "Push notifications enabled on this device",
+  "تهيئة النظام: إنشاء حساب مدير النظام": "System setup: create the administrator account",
+  "حسابات الجهة الأمنية": "Authority accounts",
+  "حسابات الجهة الأمنية تُنشأ هنا فقط، وتدخل من بوابة الجهة الأمنية ولا تعمل في تطبيق المواطن.": "Authority accounts are created here only. They sign in to the authority portal and do not work in the citizen app.",
+  "دخول المخوّلين": "Authorized sign-in",
+  "كلمة مرور مؤقتة (8 أحرف على الأقل)": "Temporary password (at least 8 characters)",
+  "لا توجد حسابات": "No accounts",
+  "لا يوجد مدير للنظام بعد. الحساب الذي تنشئه الآن يصبح مدير النظام، ويضيف حسابات رجال الأمن من داخل البوابة.": "There is no system administrator yet. The account you create now becomes the administrator, who adds officer accounts from inside the portal.",
+  "هذه البوابة مخصصة لمنسوبي الجهة الأمنية المخوّلين فقط، وجميع عمليات الدخول مسجّلة.": "This portal is for authorized security-authority staff only. All sign-ins are logged."
 };

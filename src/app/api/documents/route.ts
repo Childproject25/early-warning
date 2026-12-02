@@ -31,7 +31,7 @@ export const POST = api(async (req) => {
     input.docType,
     input.fileId,
   ]);
-  await notifyStaff({ type: "info", title: "مستند جديد بانتظار المراجعة", message: DOC_TYPES[input.docType].label, link: "/dashboard?tab=documents" });
+  await notifyStaff({ type: "info", title: "مستند جديد بانتظار المراجعة", message: DOC_TYPES[input.docType].label, link: "/authority?tab=documents" });
   await audit(user.id, "document.upload", "document", row.id, { docType: input.docType });
   return { id: row.id };
 });

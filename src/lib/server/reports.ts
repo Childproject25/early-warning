@@ -63,7 +63,7 @@ export async function createReport(user: SessionUser, r: NewReport) {
     type: urgent ? "urgent" : "info",
     title: r.kind === "private" ? `بلاغ خاص جديد: ${r.type}` : `بلاغ جديد: ${r.type}`,
     message: `${code} · ${PRIORITY_LABEL[r.priority]}${r.locationLabel ? ` · ${r.locationLabel}` : ""}`,
-    link: `/dashboard?report=${id}`,
+    link: `/authority?report=${id}`,
   });
   await audit(user.id, "report.create", "report", id, { kind: r.kind, type: r.type, priority: r.priority });
   return { id, code };

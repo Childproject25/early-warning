@@ -1,8 +1,9 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { SignJWT, jwtVerify } from "jose";
 import { createHash } from "crypto";
 import { one, databaseUrl } from "./db";
 import { HttpError } from "./http";
+import { portalForHost, type Portal } from "@/lib/portal";
 
 export const SESSION_COOKIE = "ew_session";
 const MAX_AGE = 60 * 60 * 24 * 30;
@@ -34,8 +35,16 @@ function secretKey(): Uint8Array {
   return new TextEncoder().encode(secret);
 }
 
-export async function createSession(userId: number) {
-  const token = await new SignJWT({ uid: userId })
+/** Which portal (citizen app or authority portal) this request was made to, from its host name. */
+export async function currentPortal(): Promise<Portal> {
+  return portalForHost((await headers()).get("host"));
+}
+
+/** Citizens use only the citizen app; officers and admins use only the authority portal. */
+export const roleFitsPortal = (role: Role, portal: Portal) => (portal === "authority" ? role !== "citizen" : role === "citizen");
+
+export async function createSession(userId: number, portal: Portal) {
+  const token = await new SignJWT({ uid: userId, p: portal })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime(`${MAX_AGE}s`)
@@ -59,19 +68,23 @@ export async function getUser(): Promise<SessionUser | null> {
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;
   if (!token) return null;
+  const portal = await currentPortal();
   let uid: number;
   try {
     const { payload } = await jwtVerify(token, secretKey());
     uid = Number(payload.uid);
-    if (!uid) return null;
+    // A session only works on the portal it was issued for.
+    if (!uid || (payload.p ?? "citizen") !== portal) return null;
   } catch {
     return null;
   }
-  return one<SessionUser & Record<string, never>>(
+  const user = await one<SessionUser & Record<string, never>>(
     `select id, name, phone, role, anonymous_default, settings, reliability, last_lat, last_lng, created_at
        from users where id = $1`,
     [uid],
   );
+  // A role change takes effect immediately: e.g. a citizen promoted to officer is signed out of the citizen app.
+  return user && roleFitsPortal(user.role, portal) ? user : null;
 }
 
 export async function requireUser(roles?: Role[]): Promise<SessionUser> {

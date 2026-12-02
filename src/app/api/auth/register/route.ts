@@ -17,9 +17,8 @@ export const POST = api(async (req) => {
   const exists = await one(`select id from users where phone = $1`, [input.phone]);
   if (exists) throw new HttpError(409, "رقم الجوال مسجّل مسبقًا. سجّل الدخول بدلًا من ذلك.");
 
-  // The very first account becomes the administrator who can then promote officers.
-  const count = await one<{ n: number }>(`select count(*)::int as n from users`);
-  const role = (count?.n ?? 0) === 0 ? "admin" : "citizen";
+  // Public sign-up creates citizen accounts only. Staff accounts are created inside the authority portal.
+  const role = "citizen";
 
   const hash = await hashPassword(input.password);
   const [user] = await q<{ id: number; role: string }>(
@@ -33,7 +32,7 @@ export const POST = api(async (req) => {
       JSON.stringify({ pushEnabled: true, sound: true, vibration: true, shareLocation: true, showNearby: true, alertsEnabled: true }),
     ],
   );
-  await createSession(user.id);
+  await createSession(user.id, "citizen");
   await audit(user.id, "user.register", "user", user.id, { role });
   return { ok: true, role: user.role };
 });

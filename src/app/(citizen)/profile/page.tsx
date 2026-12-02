@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { mutate } from "swr";
-import { User, Phone, Shield, Bell, FileText, LogOut, LayoutDashboard, Pencil, Check } from "lucide-react";
+import { User, Phone, Shield, Bell, FileText, LogOut, Pencil, Check } from "lucide-react";
 import { api, useMe } from "@/lib/client";
 import { useI18n } from "@/lib/i18n";
 import { Button, Card, Switch, Input, Badge } from "@/components/ui";
@@ -139,14 +139,6 @@ export default function ProfilePage() {
           </div>
         </Card>
 
-        {me.staff && (
-          <Link href="/dashboard">
-            <Button className="w-full" size="lg">
-              <LayoutDashboard className="h-5 w-5" />
-              {t("لوحة الجهة الأمنية")}
-            </Button>
-          </Link>
-        )}
         <Button variant="outline" className="w-full border-destructive text-destructive hover:bg-destructive hover:text-destructive-foreground" onClick={logout}>
           <LogOut className="h-4 w-4" />
           {t("تسجيل الخروج")}

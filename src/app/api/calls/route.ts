@@ -25,7 +25,7 @@ export const POST = api(async (req) => {
     type: "urgent",
     title: input.mode === "video" ? "مكالمة فيديو واردة" : "مكالمة صوتية واردة",
     message: user.name,
-    link: "/dashboard?tab=calls",
+    link: "/authority?tab=calls",
   });
   await audit(user.id, "call.start", "call", row.id, { mode: input.mode });
   return { id: row.id };

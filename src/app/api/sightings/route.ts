@@ -58,7 +58,7 @@ export const POST = api(async (req) => {
     type: "urgent",
     title: `تأكيد رصد: ${input.targetType}`,
     message: `${reportId ? codeFor(reportId) + " · " : ""}${input.locationLabel || "موقع محدد على الخريطة"}`,
-    link: `/dashboard?tab=sightings`,
+    link: `/authority?tab=sightings`,
   });
   await audit(user.id, "sighting.create", "sighting", row.id, { reportId, alertId });
   return { id: row.id, linkedReport: reportId ? codeFor(reportId) : null };

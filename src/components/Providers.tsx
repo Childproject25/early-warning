@@ -20,7 +20,6 @@ import {
   FolderOpen,
   Settings,
   Info,
-  LayoutDashboard,
   CheckCircle2,
   XCircle,
   Database,
@@ -77,18 +76,24 @@ function ToastProvider({ children }: { children: React.ReactNode }) {
 const PUBLIC = ["/login", "/register", "/about", "/legal/privacy", "/legal/terms", "/legal/faq"];
 const NO_NAV = ["/login", "/register"];
 
+/** Shared by both portals: data fetching, language and toasts. */
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <SWRConfig value={{ fetcher, shouldRetryOnError: false }}>
       <I18nProvider>
-        <ToastProvider>
-          {/* Dynamic routes resolve the pathname only at request time (cacheComponents), so the shell streams in. */}
-          <Suspense fallback={<Splash />}>
-            <Gate>{children}</Gate>
-          </Suspense>
-        </ToastProvider>
+        <ToastProvider>{children}</ToastProvider>
       </I18nProvider>
     </SWRConfig>
+  );
+}
+
+/** The citizen app shell: sign-in gate, background location/notification duties and bottom navigation. */
+export function CitizenShell({ children }: { children: React.ReactNode }) {
+  return (
+    // Dynamic routes resolve the pathname only at request time (cacheComponents), so the shell streams in.
+    <Suspense fallback={<Splash />}>
+      <Gate>{children}</Gate>
+    </Suspense>
   );
 }
 
@@ -113,7 +118,7 @@ function Gate({ children }: { children: React.ReactNode }) {
   );
 }
 
-function Splash() {
+export function Splash() {
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center gap-4">
       <Shield className="h-14 w-14 text-primary" />
@@ -122,7 +127,7 @@ function Splash() {
   );
 }
 
-function DbSetup() {
+export function DbSetup() {
   const { t } = useI18n();
   return (
     <div className="flex min-h-dvh items-center justify-center p-4">
@@ -253,7 +258,6 @@ export function BellLink() {
 
 export function MainMenu() {
   const { t } = useI18n();
-  const { data } = useMe();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -277,7 +281,6 @@ export function MainMenu() {
       { icon: Bell, label: "الإشعارات", href: "/notifications" },
       { icon: Settings, label: "الإعدادات", href: "/settings" },
       { icon: Info, label: "عن الإنذار المبكر", href: "/about" },
-      ...(data?.user?.staff ? [{ icon: LayoutDashboard, label: "لوحة الجهة الأمنية", href: "/dashboard" }] : []),
     ],
   ];
   return (

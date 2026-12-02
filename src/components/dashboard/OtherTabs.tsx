@@ -470,26 +470,67 @@ export function BroadcastTab() {
 export function UsersTab({ meId }: { meId: number }) {
   const { t, lang } = useI18n();
   const [q, setQ] = useState("");
+  const [group, setGroup] = useState<"staff" | "citizen">("staff");
   const { data, mutate } = useApi<{ users: { id: number; name: string; phone: string; role: string; reliability: number; reports: number; created_at: string }[] }>(
     `/api/admin/users?q=${encodeURIComponent(q)}`,
   );
-  const { run } = useAction();
+  const { busy, run } = useAction();
+  const blank = { name: "", phone: "", password: "", role: "officer" };
+  const [f, setF] = useState(blank);
+  const list = (data?.users ?? []).filter((u) => (group === "staff" ? u.role !== "citizen" : u.role === "citizen"));
   return (
-    <div className="space-y-3">
-      <Input placeholder={t("بحث بالاسم أو الجوال")} value={q} onChange={(e) => setQ(e.target.value)} />
+    <div className="space-y-4">
+      <Card className="space-y-3 p-4">
+        <p className="flex items-center gap-2 font-bold">
+          <Users className="h-4 w-4 text-primary" />
+          {t("إضافة حساب للجهة الأمنية")}
+        </p>
+        <p className="text-xs text-muted-foreground">{t("حسابات الجهة الأمنية تُنشأ هنا فقط، وتدخل من بوابة الجهة الأمنية ولا تعمل في تطبيق المواطن.")}</p>
+        <div className="grid gap-2 sm:grid-cols-2">
+          <Input placeholder={t("الاسم الكامل")} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
+          <Input placeholder="05XXXXXXXX" dir="ltr" inputMode="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
+          <Input placeholder={t("كلمة مرور مؤقتة (8 أحرف على الأقل)")} dir="ltr" type="password" autoComplete="new-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
+          <Select value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })}>
+            <option value="officer">{t("رجل أمن")}</option>
+            <option value="admin">{t("مدير النظام")}</option>
+          </Select>
+        </div>
+        <Button
+          loading={busy === "create"}
+          disabled={!f.name || !f.phone || !f.password}
+          onClick={async () => {
+            if (await run("create", () => api("/api/admin/users", { body: f }), "تم إنشاء الحساب")) {
+              setF(blank);
+              setGroup("staff");
+              mutate();
+            }
+          }}
+        >
+          {t("إنشاء الحساب")}
+        </Button>
+      </Card>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button size="sm" variant={group === "staff" ? "default" : "outline"} onClick={() => setGroup("staff")}>
+          {t("حسابات الجهة الأمنية")}
+        </Button>
+        <Button size="sm" variant={group === "citizen" ? "default" : "outline"} onClick={() => setGroup("citizen")}>
+          {t("المواطنون")}
+        </Button>
+        <Input className="max-w-xs flex-1" placeholder={t("بحث بالاسم أو الجوال")} value={q} onChange={(e) => setQ(e.target.value)} />
+      </div>
       {!data ? (
         <Loading />
+      ) : !list.length ? (
+        <Empty icon={Users} text={t("لا توجد حسابات")} />
       ) : (
         <Card className="divide-y">
-          {data.users.map((u) => (
+          {list.map((u) => (
             <div key={u.id} className="flex flex-wrap items-center justify-between gap-2 p-3">
               <div>
-                <p className="flex items-center gap-2 font-semibold">
-                  <Users className="h-4 w-4 text-muted-foreground" />
-                  {u.name}
-                </p>
+                <p className="font-semibold">{u.name}</p>
                 <p className="text-xs text-muted-foreground">
-                  <span dir="ltr">{u.phone}</span> · {t("{n} بلاغ", { n: u.reports })} · {t("موثوقية {n}%", { n: u.reliability })} · {formatDate(u.created_at, lang)}
+                  <span dir="ltr">{u.phone}</span>
+                  {u.role === "citizen" && <> · {t("{n} بلاغ", { n: u.reports })} · {t("موثوقية {n}%", { n: u.reliability })}</>} · {formatDate(u.created_at, lang)}
                 </p>
               </div>
               <Select
