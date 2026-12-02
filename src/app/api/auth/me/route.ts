@@ -1,12 +1,16 @@
+import { connection } from "next/server";
 import { api } from "@/lib/server/http";
 import { getUser, isStaff } from "@/lib/server/auth";
-import { one, DbNotConfiguredError } from "@/lib/server/db";
+import { one, databaseUrl, DbNotConfiguredError } from "@/lib/server/db";
 
 export const GET = api(async () => {
+  await connection(); // env checks below must run per request, never at build time
   const config = {
     vapidPublicKey: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || null,
     blobConfigured: !!process.env.BLOB_READ_WRITE_TOKEN,
   };
+  // Show the setup screen to every visitor (not only signed-in ones) until a database is attached on Vercel.
+  if (process.env.VERCEL && !databaseUrl()) return { user: null, dbReady: false, ...config };
   let user;
   try {
     user = await getUser();
